@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scheduling System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="toast">
+    <b id="tTitle">Alert</b><br><span id="tBody"></span>
+  </div>
+
+  <header>
+    <h1 class="app-title">Scheduling Assistance</h1>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="showTab(0)">1. User App</button>
+      <button class="tab-btn" onclick="showTab(1)">2. 3NF Tables</button>
+      <button class="tab-btn" onclick="showTab(2)">3. SQL Code</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: User App -->
+  <div class="page active">
+    
+    <!-- PAGE 1: Direct Login Interface -->
+    <div id="pLog" class="sub-page active">
+      <div class="card" style="max-width: 350px;">
+        <h2>User Login Interface</h2>
+        <div id="logErr" class="msg msg-err"></div>
+        <label>Email</label>
+        <input type="email" id="lEmail" placeholder="Enter your email">
+        <label>Password</label>
+        <input type="password" id="lPass" placeholder="Minimum 4 characters">
+        <button class="btn" onclick="login()">Login & Proceed</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2: Profile Entry (Welcome, Age & Weight) -->
+    <div id="pProfile" class="sub-page">
+      <div class="card" style="max-width: 400px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>User Profile Setup</h2>
+          <button class="btn-sub" onclick="logout()">Logout</button>
+        </div>
+        <p>Welcome back, <b id="uName"></b>! (ID: <span id="uId"></span>)</p>
+        <div id="profErr" class="msg msg-err"></div>
+
+        <label>Enter Age</label>
+        <input type="number" id="inAge" placeholder="e.g. 24">
+        <label>Enter Weight (kg)</label>
+        <input type="number" id="inWeight" placeholder="e.g. 68.5">
+        
+        <button class="btn" style="margin-top:10px;" onclick="saveProfile()">Continue to Schedule Menu</button>
+      </div>
+    </div>
+
+    <!-- PAGE 3: Category Selection Hub -->
+    <div id="pCatSelect" class="sub-page">
+      <div class="card" style="max-width: 400px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Select Schedule Category</h2>
+          <button class="btn-sub" onclick="showSub('pProfile')">Back</button>
+        </div>
+        <p style="font-size:13px; color:#aaa;">Choose an area to manage your schedule:</p>
+
+        <div class="cat-card" onclick="goToCategory('sleep')">
+          <h3 style="margin:0; color:#b91a1a;">Sleep Schedule</h3>
+          <p style="margin:5px 0 0; font-size:12px; color:#ccc;">Log bedtime and wake up times</p>
+        </div>
+
+        <div class="cat-card" onclick="goToCategory('eat')">
+          <h3 style="margin:0; color:#b91a1a;">Meal Schedule</h3>
+          <p style="margin:5px 0 0; font-size:12px; color:#ccc;">Plan meal times and categories</p>
+        </div>
+
+        <div class="cat-card" onclick="goToCategory('workout')">
+          <h3 style="margin:0; color:#b91a1a;">Workout Schedule</h3>
+          <p style="margin:5px 0 0; font-size:12px; color:#ccc;">Track activities and workout timings</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDICATED PAGE: Sleep Schedule -->
+    <div id="pSleep" class="sub-page">
+      <div class="card" style="max-width: 400px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Sleep Schedule</h2>
+          <button class="btn-sub" onclick="showSub('pCatSelect')">Back</button>
+        </div>
+        <div id="sleepOk" class="msg msg-ok"></div>
+        <div id="sleepErr" class="msg msg-err"></div>
+
+        <label>Bedtime</label>
+        <input type="datetime-local" id="inBed">
+        <label>Wake Up Time</label>
+        <input type="datetime-local" id="inWake">
+
+        <button class="btn" style="margin-top:10px;" onclick="saveSleep()">Validate & Save Sleep Log</button>
+      </div>
+    </div>
+
+    <!-- DEDICATED PAGE: Meal Schedule -->
+    <div id="pEat" class="sub-page">
+      <div class="card" style="max-width: 400px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Meal Schedule</h2>
+          <button class="btn-sub" onclick="showSub('pCatSelect')">Back</button>
+        </div>
+        <div id="eatOk" class="msg msg-ok"></div>
+        <div id="eatErr" class="msg msg-err"></div>
+
+        <label>Meal Type</label>
+        <select id="inMeal">
+          <option value="">-- Select Meal Type --</option>
+          <option>Breakfast</option>
+          <option>Lunch</option>
+          <option>Dinner</option>
+          <option>Snack</option>
+        </select>
+        <label>Scheduled Time</label>
+        <input type="time" id="inEatTime">
+
+        <button class="btn" style="margin-top:10px;" onclick="saveMeal()">Save Meal Schedule</button>
+      </div>
+    </div>
+
+    <!-- DEDICATED PAGE: Workout Schedule -->
+    <div id="pWorkout" class="sub-page">
+      <div class="card" style="max-width: 400px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Workout Schedule</h2>
+          <button class="btn-sub" onclick="showSub('pCatSelect')">Back</button>
+        </div>
+        <div id="workOk" class="msg msg-ok"></div>
+        <div id="workErr" class="msg msg-err"></div>
+
+        <label>Activity</label>
+        <input type="text" id="inAct" placeholder="e.g. Cardio & Gym">
+        <label>Start Time</label>
+        <input type="time" id="inWorkTime">
+
+        <button class="btn" style="margin-top:10px;" onclick="saveWorkout()">Save Workout Schedule</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 2: 3NF Tables -->
+  <div class="page">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>Dynamic 3NF Database Tables</h2>
+        <button class="btn-sub" onclick="clearData()">Clear Database</button>
+      </div>
+
+      <h3>1. Users Table</h3>
+      <table>
+        <thead><tr><th>UserID (PK)</th><th>Name</th><th>Email</th><th>Age</th></tr></thead>
+        <tbody id="tbUsers"></tbody>
+      </table>
+
+      <h3>2. ManageSchedules Table</h3>
+      <table>
+        <thead><tr><th>ScheduleID (PK)</th><th>UserID (FK)</th><th>Type</th><th>Details / Times</th></tr></thead>
+        <tbody id="tbSched"></tbody>
+      </table>
+
+      <h3>3. WeightLogs Table</h3>
+      <table>
+        <thead><tr><th>LogID (PK)</th><th>UserID (FK)</th><th>Recorded Weight</th></tr></thead>
+        <tbody id="tbWeight"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: SQL Code -->
+  <div class="page">
+    <div class="card">
+      <h2>Data Definition Language (DDL)</h2>
+      <pre>
+CREATE TABLE Users (
+  UserID INT PRIMARY KEY AUTO_INCREMENT,
+  FullName VARCHAR(100) NOT NULL,
+  Email VARCHAR(100) UNIQUE NOT NULL,
+  PasswordHash VARCHAR(255) NOT NULL,
+  Age INT
+);
+
+CREATE TABLE ManageSchedules (
+  ScheduleID INT PRIMARY KEY AUTO_INCREMENT,
+  UserID INT,
+  Category VARCHAR(20),
+  StartDateTime DATETIME,
+  EndDateTime DATETIME,
+  ScheduledTime TIME,
+  FOREIGN KEY (UserID) REFERENCES Users(UserID)
+);
+
+CREATE TABLE WeightLogs (
+  LogID INT PRIMARY KEY AUTO_INCREMENT,
+  UserID INT,
+  Weight DECIMAL(5,2),
+  RecordedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (UserID) REFERENCES Users(UserID)
+);</pre>
+      <h2>Structured Query Language (DML)</h2>
+      <pre>
+SELECT u.FullName, u.Email, w.Weight AS CurrentWeight, s.Category, s.StartDateTime, s.ScheduledTime
+FROM Users u
+JOIN WeightLogs w ON u.UserID = w.UserID
+JOIN ManageSchedules s ON u.UserID = s.UserID;</pre>
+    </div>
+  </div>
+
+  <script>
+    let activeUser = null;
+    let currentSessionLogId = null;
+
+    function showTab(idx) {
+      let btns = document.querySelectorAll('.tab-btn');
+      let pgs = document.querySelectorAll('.page');
+      btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      pgs.forEach((p, i) => p.classList.toggle('active', i === idx));
+      renderTables();
+    }
+
+    function showSub(id) {
+      document.querySelectorAll('.sub-page').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      hideMsgs();
+    }
+
+    function login() {
+      hideMsgs();
+      let email = document.getElementById('lEmail').value.trim().toLowerCase();
+      let pass = document.getElementById('lPass').value.trim();
+      let err = document.getElementById('logErr');
+
+      if (!email) {
+        err.innerText = "Please fill in your email address!";
+        err.style.display = 'block';
+        return;
+      }
+
+      if (!pass) {
+        err.innerText = "Please enter your password!";
+        err.style.display = 'block';
+        return;
+      }
+
+      if (pass.length < 4) {
+        err.innerText = "Password must be at least 4 characters long!";
+        err.style.display = 'block';
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      let existingUser = users.find(x => x.email === email);
+
+      if (existingUser) {
+        if (existingUser.pass === pass) {
+          activeUser = existingUser;
+        } else {
+          err.innerText = "Incorrect password for existing account!";
+          err.style.display = 'block';
+          return;
+        }
+      } else {
+        let namePrefix = email.split('@')[0];
+        let formattedName = namePrefix.charAt(0).toUpperCase() + namePrefix.slice(1);
+        
+        let newUser = {
+          id: 101 + users.length,
+          name: formattedName,
+          email: email,
+          pass: pass,
+          age: 'N/A'
+        };
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+        activeUser = newUser;
+      }
+
+      currentSessionLogId = null;
+      document.getElementById('uName').innerText = activeUser.name;
+      document.getElementById('uId').innerText = activeUser.id;
+      
+      document.getElementById('lEmail').value = "";
+      document.getElementById('lPass').value = "";
+
+      showSub('pProfile');
+      toast("Login Success", "Welcome, " + activeUser.name);
+      renderTables();
+    }
+
+    function logout() {
+      activeUser = null;
+      currentSessionLogId = null;
+      toast("Logout", "Logged out successfully.");
+      showSub('pLog');
+    }
+
+    function saveProfile() {
+      hideMsgs();
+      let ageVal = document.getElementById('inAge').value.trim();
+      let weightVal = document.getElementById('inWeight').value.trim();
+      let err = document.getElementById('profErr');
+
+      if (!ageVal || !weightVal) {
+        err.innerText = "Error: Please fill in ALL boxes before proceeding!";
+        err.style.display = 'block';
+        return;
+      }
+
+      let age = parseInt(ageVal);
+      let weight = parseFloat(weightVal);
+
+      if (isNaN(age) || age < 12 || age > 100) {
+        err.innerText = "Condition Failed: Age must be between 12 and 100.";
+        err.style.display = 'block';
+        return;
+      }
+
+      if (isNaN(weight) || weight <= 0) {
+        err.innerText = "Please enter a valid weight greater than 0.";
+        err.style.display = 'block';
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      let idx = users.findIndex(u => u.id === activeUser.id);
+      if (idx !== -1) { 
+        users[idx].age = age; 
+        localStorage.setItem('users', JSON.stringify(users)); 
+      }
+
+      let weights = JSON.parse(localStorage.getItem('weights') || '[]');
+      
+      if (currentSessionLogId !== null) {
+        let logIndex = weights.findIndex(w => w.id === currentSessionLogId);
+        if (logIndex !== -1) {
+          weights[logIndex].weight = weight + " kg";
+        }
+      } else {
+        let newLogId = 9001 + weights.length;
+        weights.push({ id: newLogId, userId: activeUser.id, weight: weight + " kg" });
+        currentSessionLogId = newLogId;
+      }
+
+      localStorage.setItem('weights', JSON.stringify(weights));
+      renderTables();
+      
+      showSub('pCatSelect');
+    }
+
+    function goToCategory(cat) {
+      if (cat === 'sleep') {
+        document.getElementById('inBed').value = "";
+        document.getElementById('inWake').value = "";
+        showSub('pSleep');
+      } else if (cat === 'eat') {
+        document.getElementById('inMeal').value = "";
+        document.getElementById('inEatTime').value = "";
+        showSub('pEat');
+      } else if (cat === 'workout') {
+        document.getElementById('inAct').value = "";
+        document.getElementById('inWorkTime').value = "";
+        showSub('pWorkout');
+      }
+    }
+
+    function saveSleep() {
+      hideMsgs();
+      let bedVal = document.getElementById('inBed').value;
+      let wakeVal = document.getElementById('inWake').value;
+      let errBox = document.getElementById('sleepErr');
+      let okBox = document.getElementById('sleepOk');
+
+      if (!bedVal || !wakeVal) {
+        errBox.innerText = "Error: Both Bedtime and Wake Up time must be filled in!";
+        errBox.style.display = 'block';
+        return;
+      }
+
+      let bed = new Date(bedVal);
+      let wake = new Date(wakeVal);
+      let hrs = (wake - bed) / 3600000;
+
+      if (hrs <= 0) { 
+        errBox.innerText = "Wake time must be after bedtime!"; 
+        errBox.style.display = 'block'; 
+        return; 
+      }
+
+      if (hrs < 4) {
+        errBox.innerText = "Low Sleep Warning: Only " + hrs.toFixed(1) + " hrs logged!";
+        errBox.style.display = 'block';
+      } else {
+        okBox.innerText = "Sleep Schedule Validated! " + hrs.toFixed(1) + " hrs logged.";
+        okBox.style.display = 'block';
+      }
+
+      let details = "Bed: " + bed.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + " | Wake: " + wake.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + " (" + hrs.toFixed(1) + " hrs)";
+      recordSchedule('SLEEP', details);
+    }
+
+    function saveMeal() {
+      hideMsgs();
+      let meal = document.getElementById('inMeal').value;
+      let time = document.getElementById('inEatTime').value;
+      let errBox = document.getElementById('eatErr');
+      let okBox = document.getElementById('eatOk');
+
+      if (!meal || !time) {
+        errBox.innerText = "Error: Please select a meal type and schedule time!";
+        errBox.style.display = 'block';
+        return;
+      }
+
+      okBox.innerText = "Meal Schedule Saved! " + meal + " at " + time;
+      okBox.style.display = 'block';
+
+      let details = meal + " scheduled at " + time;
+      recordSchedule('EAT', details);
+    }
+
+    function saveWorkout() {
+      hideMsgs();
+      let act = document.getElementById('inAct').value.trim();
+      let time = document.getElementById('inWorkTime').value;
+      let errBox = document.getElementById('workErr');
+      let okBox = document.getElementById('workOk');
+
+      if (!act || !time) {
+        errBox.innerText = "Error: Please fill in both activity name and start time!";
+        errBox.style.display = 'block';
+        return;
+      }
+
+      okBox.innerText = "Workout Schedule Saved! " + act + " at " + time;
+      okBox.style.display = 'block';
+
+      let details = act + " set at " + time;
+      recordSchedule('WORKOUT', details);
+    }
+
+    function recordSchedule(type, details) {
+      let scheds = JSON.parse(localStorage.getItem('scheds') || '[]');
+      scheds.push({ id: 5001 + scheds.length, userId: activeUser.id, type: type, details: details });
+      localStorage.setItem('scheds', JSON.stringify(scheds));
+      renderTables();
+    }
+
+    function renderTables() {
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      let scheds = JSON.parse(localStorage.getItem('scheds') || '[]');
+      let weights = JSON.parse(localStorage.getItem('weights') || '[]');
+
+      let uHtml = "";
+      for (let i = 0; i < users.length; i++) {
+        uHtml += "<tr><td>" + users[i].id + "</td><td>" + users[i].name + "</td><td>" + users[i].email + "</td><td>" + users[i].age + "</td></tr>";
+      }
+      document.getElementById('tbUsers').innerHTML = uHtml || "<tr><td colspan='4'>No users registered.</td></tr>";
+
+      let sHtml = "";
+      for (let i = 0; i < scheds.length; i++) {
+        sHtml += "<tr><td>" + scheds[i].id + "</td><td>" + scheds[i].userId + "</td><td>" + scheds[i].type + "</td><td>" + scheds[i].details + "</td></tr>";
+      }
+      document.getElementById('tbSched').innerHTML = sHtml || "<tr><td colspan='4'>No schedules logged.</td></tr>";
+
+      let wHtml = "";
+      for (let i = 0; i < weights.length; i++) {
+        wHtml += "<tr><td>" + weights[i].id + "</td><td>" + weights[i].userId + "</td><td>" + weights[i].weight + "</td></tr>";
+      }
+      document.getElementById('tbWeight').innerHTML = wHtml || "<tr><td colspan='3'>No weight logs.</td></tr>";
+    }
+
+    function clearData() {
+      if (confirm("Clear database?")) {
+        localStorage.clear();
+        renderTables();
+      }
+    }
+
+    function toast(title, body) {
+      document.getElementById('tTitle').innerText = title;
+      document.getElementById('tBody').innerText = body;
+      let t = document.getElementById('toast');
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2500);
+    }
+
+    function hideMsgs() {
+      document.querySelectorAll('.msg').forEach(m => m.style.display = 'none');
+    }
+
+    window.onload = function() {
+      renderTables();
+    };
+  </script>
+</body>
+</html>
