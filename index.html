@@ -1,305 +1,340 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scheduling System - Database Showcase</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scheduling Assistant Database Design</title>
+  
+  <!-- Load Mermaid Library for rendering the ERD -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+  </script>
+
   <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
     body {
-      font-family: Arial, sans-serif;
       background-color: #121212;
+      color: #e0e0e0;
+      margin: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #ff5252;
+    }
+    /* Tab Container Styles */
+    .tab-container {
+      border: 2px solid #333;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #1e1e1e;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .tabs {
+      display: flex;
+      background-color: #252526;
+      border-bottom: 2px solid #333;
+    }
+    .tab-button {
+      flex: 1;
+      padding: 14px 20px;
+      background-color: inherit;
+      color: #aaa;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+      border-right: 1px solid #333;
+    }
+    .tab-button:last-child {
+      border-right: none;
+    }
+    .tab-button:hover {
+      background-color: #333;
       color: #fff;
-      margin: 0;
+    }
+    .tab-button.active {
+      background-color: #1e1e1e;
+      color: #ff5252;
+      border-bottom: 3px solid #ff5252;
+    }
+    .tab-content {
+      display: none;
       padding: 20px;
     }
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .app-title {
-      color: #b91a1a;
-      margin-bottom: 15px;
-    }
-    .nav-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: #222;
-      color: #fff;
-      border: 1px solid #444;
-      padding: 10px 15px;
-      cursor: pointer;
-      border-radius: 5px;
-    }
-    .tab-btn.active {
-      background: #b91a1a;
-      border-color: #b91a1a;
-    }
-    .page {
-      display: none;
-      max-width: 650px;
-      margin: 0 auto;
-    }
-    .page.active {
+    .tab-content.active {
       display: block;
     }
-    .card {
-      background: #1e1e1e;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-      margin: 0 auto;
-    }
-    button.btn-sub {
-      background: #444;
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    table {
+    
+    /* Enlarged ERD Container */
+    .mermaid-wrapper {
       width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-      font-size: 14px;
-    }
-    th, td {
-      border: 1px solid #333;
-      padding: 8px;
-      text-align: left;
-    }
-    th {
-      background: #2a2a2a;
-      color: #b91a1a;
-    }
-    pre {
-      background: #2a2a2a;
-      padding: 10px;
       overflow-x: auto;
-      border-radius: 4px;
+      padding: 10px 0;
+    }
+    .mermaid svg {
+      min-width: 800px;
+      width: 100% !important;
+      height: auto !important;
+      transform: scale(1.15);
+      transform-origin: top center;
     }
 
-    /* Styles para sa ERD Diagram Layout */
-    .erd-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-      margin-top: 20px;
-    }
-    .erd-card {
-      width: 100%;
-      max-width: 380px;
-      background-color: #121212;
-      border: 2px solid #b91a1a;
-      border-radius: 8px;
+    /* Code block styling */
+    pre code {
+      background-color: #0d1117;
+      color: #ff7b72;
+      display: block;
       padding: 15px;
-      box-sizing: border-box;
-    }
-    .erd-title {
-      text-align: center;
-      color: #e62323;
-      font-weight: bold;
-      font-size: 18px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #333;
-      padding-bottom: 5px;
-    }
-    .erd-field {
-      font-family: monospace;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: 'Courier New', Courier, monospace;
       font-size: 14px;
-      margin: 4px 0;
-      color: #ddd;
     }
-    .pk { color: #ffb700; font-weight: bold; }
-    .fk { color: #3b82f6; font-weight: bold; }
-    .erd-arrow {
-      text-align: center;
-      color: #888;
-      font-size: 13px;
+    /* Schema text formatting */
+    .schema-box {
+      background: #0d1117;
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid #ff5252;
+      margin-bottom: 15px;
     }
+    .schema-box h3 {
+      margin-top: 0;
+      color: #ff5252;
+    }
+    .pk { text-decoration: underline; color: #ff7b72; }
+    .fk { font-style: italic; color: #ffb74d; }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1 class="app-title">Scheduling System - Database Showcase</h1>
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="showTab(0)">1. ERD Diagram</button>
-      <button class="tab-btn" onclick="showTab(1)">2. 3NF Tables</button>
-      <button class="tab-btn" onclick="showTab(2)">3. SQL Code</button>
+  <h1>Scheduling Assistant System</h1>
+
+  <div class="tab-container">
+    <!-- Tabs Header without "Box:" -->
+    <div class="tabs">
+      <button class="tab-button active" onclick="openTab(event, 'erd')">ER Diagram</button>
+      <button class="tab-button" onclick="openTab(event, '3nf')">3NF Schema</button>
+      <button class="tab-button" onclick="openTab(event, 'sql')">SQL Code</button>
     </div>
-  </header>
 
-  <!-- TAB 1: ERD Diagram -->
-  <div class="page active">
-    <div class="card">
-      <h2>User Module & Entity-Relationship Diagram (ERD)</h2>
-      <p style="color:#aaa; font-size:13px;">Visual layout showing the Users entity linked to ManageSchedules and WeightLogs through Primary Keys [PK] and Foreign Keys [FK]:</p>
-      
-      <div class="erd-container">
-        <!-- Users Card -->
-        <div class="erd-card">
-          <div class="erd-title">USERS (Entity)</div>
-          <div class="erd-field"><span class="pk">[PK]</span> UserID (INT)</div>
-          <div class="erd-field">FullName (VARCHAR)</div>
-          <div class="erd-field">Email (VARCHAR)</div>
-          <div class="erd-field">Password (VARCHAR)</div>
-          <div class="erd-field">Age (INT)</div>
-        </div>
+    <!-- TAB 1: ER DIAGRAM -->
+    <div id="erd" class="tab-content active">
+      <h2>Entity-Relationship Diagram</h2>
+      <div class="mermaid-wrapper">
+        <pre class="mermaid">
+          erDiagram
+              USERS ||--o{ SLEEP_SCHEDULES : "manages"
+              USERS ||--o{ ALARMS : "sets"
+              USERS ||--o{ MEAL_LOGS : "logs"
+              USERS ||--o{ WORKOUT_LOGS : "records"
+              USERS ||--o{ WEIGHT_LOGS : "updates"
+              USERS ||--o{ SCHEDULE_ANALYSES : "receives"
+              ADMINS ||--o{ SCHEDULE_ANALYSES : "generates"
 
-        <div class="erd-arrow">
-          │<br>▼<br>
-          <b>1 : N (One-to-Many)</b>
-        </div>
+              USERS {
+                  int user_id PK
+                  string username
+                  int user_age
+                  float user_weight
+                  string user_goal
+              }
 
-        <!-- ManageSchedules Card -->
-        <div class="erd-card">
-          <div class="erd-title">MANAGESCHEDULING (Entity)</div>
-          <div class="erd-field"><span class="pk">[PK]</span> ScheduleID (INT)</div>
-          <div class="erd-field"><span class="fk">[FK]</span> UserID (INT)</div>
-          <div class="erd-field">Category (VARCHAR)</div>
-          <div class="erd-field">Details (VARCHAR)</div>
-        </div>
+              SLEEP_SCHEDULES {
+                  int schedule_id PK
+                  int user_id FK
+                  time sleep_time
+                  time wake_time
+              }
 
-        <div class="erd-arrow">
-          ▲<br>│<br>
-          <b>1 : N (One-to-Many)</b>
-        </div>
+              ALARMS {
+                  int alarm_id PK
+                  int user_id FK
+                  time alarm_time
+                  string label
+              }
 
-        <!-- WeightLogs Card -->
-        <div class="erd-card">
-          <div class="erd-title">WEIGHTLOGS (Entity)</div>
-          <div class="erd-field"><span class="pk">[PK]</span> LogID (INT)</div>
-          <div class="erd-field"><span class="fk">[FK]</span> UserID (INT)</div>
-          <div class="erd-field">Weight (VARCHAR)</div>
-        </div>
+              MEAL_LOGS {
+                  int meal_id PK
+                  int user_id FK
+                  datetime eat_time
+              }
+
+              WORKOUT_LOGS {
+                  int workout_id PK
+                  int user_id FK
+                  datetime workout_time
+              }
+
+              WEIGHT_LOGS {
+                  int weight_id PK
+                  int user_id FK
+                  float recorded_weight
+                  date record_date
+              }
+
+              SCHEDULE_ANALYSES {
+                  int analysis_id PK
+                  int user_id FK
+                  int admin_id FK
+                  string content_summary
+                  string notification_status
+              }
+
+              ADMINS {
+                  int admin_id PK
+                  string username
+                  string role
+              }
+        </pre>
       </div>
     </div>
-  </div>
 
-  <!-- TAB 2: 3NF Tables -->
-  <div class="page">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>Dynamic 3NF Database Tables</h2>
-        <button class="btn-sub" onclick="clearData()">Clear Database</button>
+    <!-- TAB 2: 3NF (THIRD NORMAL FORM) -->
+    <div id="3nf" class="tab-content">
+      <h2>Database Normalized to 3NF</h2>
+      <p><i>Note: <span class="pk">Underlined</span> = Primary Key (PK), <span class="fk">Italicized</span> = Foreign Key (FK).</i></p>
+
+      <div class="schema-box">
+        <h3>USERS</h3>
+        <p><strong>USERS</strong> (<span class="pk">user_id</span>, username, user_age, user_weight, user_goal)</p>
       </div>
 
-      <h3>1. Users Table</h3>
-      <table>
-        <thead><tr><th>UserID (PK)</th><th>Name</th><th>Email</th><th>Age</th></tr></thead>
-        <tbody id="tbUsers"></tbody>
-      </table>
+      <div class="schema-box">
+        <h3>SLEEP_SCHEDULES</h3>
+        <p><strong>SLEEP_SCHEDULES</strong> (<span class="pk">schedule_id</span>, <span class="fk">user_id</span>, sleep_time, wake_time)</p>
+      </div>
 
-      <h3>2. ManageSchedules Table</h3>
-      <table>
-        <thead><tr><th>ScheduleID (PK)</th><th>UserID (FK)</th><th>Category</th><th>Details</th></tr></thead>
-        <tbody id="tbSched"></tbody>
-      </table>
+      <div class="schema-box">
+        <h3>ALARMS</h3>
+        <p><strong>ALARMS</strong> (<span class="pk">alarm_id</span>, <span class="fk">user_id</span>, alarm_time, label)</p>
+      </div>
 
-      <h3>3. WeightLogs Table</h3>
-      <table>
-        <thead><tr><th>LogID (PK)</th><th>UserID (FK)</th><th>Recorded Weight</th></tr></thead>
-        <tbody id="tbWeight"></tbody>
-      </table>
+      <div class="schema-box">
+        <h3>MEAL_LOGS</h3>
+        <p><strong>MEAL_LOGS</strong> (<span class="pk">meal_id</span>, <span class="fk">user_id</span>, eat_time)</p>
+      </div>
+
+      <div class="schema-box">
+        <h3>WORKOUT_LOGS</h3>
+        <p><strong>WORKOUT_LOGS</strong> (<span class="pk">workout_id</span>, <span class="fk">user_id</span>, workout_time)</p>
+      </div>
+
+      <div class="schema-box">
+        <h3>WEIGHT_LOGS</h3>
+        <p><strong>WEIGHT_LOGS</strong> (<span class="pk">weight_id</span>, <span class="fk">user_id</span>, recorded_weight, record_date)</p>
+      </div>
+
+      <div class="schema-box">
+        <h3>ADMINS</h3>
+        <p><strong>ADMINS</strong> (<span class="pk">admin_id</span>, username, role)</p>
+      </div>
+
+      <div class="schema-box">
+        <h3>SCHEDULE_ANALYSES</h3>
+        <p><strong>SCHEDULE_ANALYSES</strong> (<span class="pk">analysis_id</span>, <span class="fk">user_id</span>, <span class="fk">admin_id</span>, content_summary, notification_status)</p>
+      </div>
     </div>
-  </div>
 
-  <!-- TAB 3: SQL Code -->
-  <div class="page">
-    <div class="card">
-      <h2>Data Definition Language (DDL)</h2>
-      <pre>
+    <!-- TAB 3: SQL STATEMENTS -->
+    <div id="sql" class="tab-content">
+      <h2>SQL DDL (Data Definition Language)</h2>
+      <pre><code>-- Users Table
 CREATE TABLE Users (
-  UserID INT PRIMARY KEY AUTO_INCREMENT,
-  FullName VARCHAR(100) NOT NULL,
-  Email VARCHAR(100) UNIQUE NOT NULL,
-  Password VARCHAR(255) NOT NULL,
-  Age INT
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    user_age INT,
+    user_weight DECIMAL(5,2),
+    user_goal VARCHAR(255)
 );
 
-CREATE TABLE ManageSchedules (
-  ScheduleID INT PRIMARY KEY AUTO_INCREMENT,
-  UserID INT,
-  Category VARCHAR(20),
-  Details VARCHAR(255),
-  FOREIGN KEY (UserID) REFERENCES Users(UserID)
+-- Sleep Schedules Table
+CREATE TABLE Sleep_Schedules (
+    schedule_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    sleep_time TIME NOT NULL,
+    wake_time TIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE WeightLogs (
-  LogID INT PRIMARY KEY AUTO_INCREMENT,
-  UserID INT,
-  Weight VARCHAR(50),
-  FOREIGN KEY (UserID) REFERENCES Users(UserID)
-);</pre>
-      <h2>Structured Query Language (DML)</h2>
-      <pre>
-SELECT u.FullName, u.Email, w.Weight AS CurrentWeight, s.Category, s.Details
-FROM Users u
-JOIN WeightLogs w ON u.UserID = w.UserID
-JOIN ManageSchedules s ON u.UserID = s.UserID;</pre>
+-- Alarms Table
+CREATE TABLE Alarms (
+    alarm_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    alarm_time TIME NOT NULL,
+    label VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+-- Meal Logs Table
+CREATE TABLE Meal_Logs (
+    meal_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    eat_time DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+-- Workout Logs Table
+CREATE TABLE Workout_Logs (
+    workout_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    workout_time DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+-- Weight Logs Table
+CREATE TABLE Weight_Logs (
+    weight_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    recorded_weight DECIMAL(5,2) NOT NULL,
+    record_date DATE NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+-- Admins Table
+CREATE TABLE Admins (
+    admin_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    role VARCHAR(50) DEFAULT 'Admin'
+);
+
+-- Schedule Analyses Table
+CREATE TABLE Schedule_Analyses (
+    analysis_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    admin_id INT,
+    content_summary TEXT,
+    notification_status VARCHAR(50),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (admin_id) REFERENCES Admins(admin_id) ON DELETE SET NULL
+);</code></pre>
     </div>
   </div>
 
   <script>
-    function showTab(idx) {
-      let btns = document.querySelectorAll('.tab-btn');
-      let pgs = document.querySelectorAll('.page');
-      btns.forEach((b, i) => b.classList.toggle('active', i === idx));
-      pgs.forEach((p, i) => p.classList.toggle('active', i === idx));
-      renderTables();
+    function openTab(evt, tabName) {
+      let i, tabcontent, tabbuttons;
+      
+      tabcontent = document.getElementsByClassName("tab-content");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].classList.remove("active");
+      }
+      
+      tabbuttons = document.getElementsByClassName("tab-button");
+      for (i = 0; i < tabbuttons.length; i++) {
+        tabbuttons[i].classList.remove("active");
+      }
+      
+      document.getElementById(tabName).classList.add("active");
+      evt.currentTarget.classList.add("active");
     }
-
-    function renderTables() {
-      let users = JSON.parse(localStorage.getItem('users') || '[]');
-      let scheds = JSON.parse(localStorage.getItem('scheds') || '[]');
-      let weights = JSON.parse(localStorage.getItem('weights') || '[]');
-
-      // Default sample data kung walang laman ang database
-      if (users.length === 0) {
-        users = [{ id: 101, name: "Juan Dela Cruz", email: "juan@example.com", age: 24 }];
-      }
-      if (scheds.length === 0) {
-        scheds = [{ id: 5001, userId: 101, type: "SLEEP", details: "Bed: 10:00 PM | Wake: 06:00 AM (8.0 hrs)" }];
-      }
-      if (weights.length === 0) {
-        weights = [{ id: 9001, userId: 101, weight: "68.5 kg" }];
-      }
-
-      let uHtml = "";
-      for (let i = 0; i < users.length; i++) {
-        uHtml += "<tr><td>" + users[i].id + "</td><td>" + users[i].name + "</td><td>" + users[i].email + "</td><td>" + users[i].age + "</td></tr>";
-      }
-      document.getElementById('tbUsers').innerHTML = uHtml;
-
-      let sHtml = "";
-      for (let i = 0; i < scheds.length; i++) {
-        sHtml += "<tr><td>" + scheds[i].id + "</td><td>" + scheds[i].userId + "</td><td>" + scheds[i].type + "</td><td>" + scheds[i].details + "</td></tr>";
-      }
-      document.getElementById('tbSched').innerHTML = sHtml;
-
-      let wHtml = "";
-      for (let i = 0; i < weights.length; i++) {
-        wHtml += "<tr><td>" + weights[i].id + "</td><td>" + weights[i].userId + "</td><td>" + weights[i].weight + "</td></tr>";
-      }
-      document.getElementById('tbWeight').innerHTML = wHtml;
-    }
-
-    function clearData() {
-      if (confirm("Clear database?")) {
-        localStorage.clear();
-        renderTables();
-      }
-    }
-
-    window.onload = function() {
-      renderTables();
-    };
   </script>
+
 </body>
 </html>
