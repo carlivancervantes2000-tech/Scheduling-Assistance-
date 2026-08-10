@@ -19,11 +19,12 @@
     body {
       background-color: #121212;
       color: #e0e0e0;
-      margin: 20px;
+      margin: 10px;
     }
     h1 {
       text-align: center;
       color: #ff5252;
+      font-size: 1.5rem;
     }
     /* Tab Container Styles */
     .tab-container {
@@ -40,13 +41,13 @@
     }
     .tab-button {
       flex: 1;
-      padding: 14px 20px;
+      padding: 12px 8px;
       background-color: inherit;
       color: #aaa;
       border: none;
       outline: none;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: bold;
       transition: 0.3s;
       border-right: 1px solid #333;
@@ -65,24 +66,27 @@
     }
     .tab-content {
       display: none;
-      padding: 20px;
+      padding: 15px 10px;
     }
     .tab-content.active {
       display: block;
     }
     
-    /* Enlarged ERD Container */
+    /* Responsive ERD Container - Fix for Cutoff */
     .mermaid-wrapper {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 10px 0;
     }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      min-width: 100%;
+    }
     .mermaid svg {
-      min-width: 800px;
-      width: 100% !important;
+      max-width: 100% !important;
       height: auto !important;
-      transform: scale(1.15);
-      transform-origin: top center;
     }
 
     /* Code block styling */
@@ -94,19 +98,20 @@
       border-radius: 6px;
       overflow-x: auto;
       font-family: 'Courier New', Courier, monospace;
-      font-size: 14px;
+      font-size: 13px;
     }
     /* Schema text formatting */
     .schema-box {
       background: #0d1117;
-      padding: 15px;
+      padding: 12px;
       border-radius: 6px;
       border-left: 4px solid #ff5252;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
     }
     .schema-box h3 {
       margin-top: 0;
       color: #ff5252;
+      font-size: 1rem;
     }
     .pk { text-decoration: underline; color: #ff7b72; }
     .fk { font-style: italic; color: #ffb74d; }
@@ -117,7 +122,7 @@
   <h1>Scheduling Assistant System</h1>
 
   <div class="tab-container">
-    <!-- Tabs Header without "Box:" -->
+    <!-- Tabs Header -->
     <div class="tabs">
       <button class="tab-button active" onclick="openTab(event, 'erd')">ER Diagram</button>
       <button class="tab-button" onclick="openTab(event, '3nf')">3NF Schema</button>
@@ -126,7 +131,7 @@
 
     <!-- TAB 1: ER DIAGRAM -->
     <div id="erd" class="tab-content active">
-      <h2>Entity-Relationship Diagram</h2>
+      <h2 style="font-size: 1.2rem;">Entity-Relationship Diagram</h2>
       <div class="mermaid-wrapper">
         <pre class="mermaid">
           erDiagram
@@ -198,8 +203,8 @@
 
     <!-- TAB 2: 3NF (THIRD NORMAL FORM) -->
     <div id="3nf" class="tab-content">
-      <h2>Database Normalized to 3NF</h2>
-      <p><i>Note: <span class="pk">Underlined</span> = Primary Key (PK), <span class="fk">Italicized</span> = Foreign Key (FK).</i></p>
+      <h2 style="font-size: 1.2rem;">Database Normalized to 3NF</h2>
+      <p style="font-size: 0.85rem;"><i>Note: <span class="pk">Underlined</span> = Primary Key (PK), <span class="fk">Italicized</span> = Foreign Key (FK).</i></p>
 
       <div class="schema-box">
         <h3>USERS</h3>
@@ -244,7 +249,7 @@
 
     <!-- TAB 3: SQL STATEMENTS -->
     <div id="sql" class="tab-content">
-      <h2>SQL DDL (Data Definition Language)</h2>
+      <h2 style="font-size: 1.2rem;">SQL DDL (Data Definition Language)</h2>
       <pre><code>-- Users Table
 CREATE TABLE Users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
